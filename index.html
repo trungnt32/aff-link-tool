@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tạo Link Hoàn Tiền — Aff Link Generator</title>
+<style>
+  :root{
+    --bg:#f4f5fb;
+    --card:#ffffff;
+    --text:#1a1a2e;
+    --muted:#6b7280;
+    --border:#eceef5;
+    --primary:#7c3aed;
+    --primary-2:#a855f7;
+    --pink:#ec4899;
+    --shopee:#ee4d2d;
+    --lazada:#0f146d;
+    --tiktok:#111111;
+    --tiktok-2:#25f4ee;
+    --success:#16a34a;
+    --shadow: 0 10px 30px rgba(124,58,237,0.12);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px;}
+
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .headerInner{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;max-width:1040px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;}
+  .brand .logo{
+    width:36px;height:36px;border-radius:11px;
+    background:linear-gradient(135deg,var(--primary),var(--pink));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;
+  }
+  .iconBtn{
+    width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:.15s;color:var(--text);
+  }
+  .iconBtn:hover{background:#f6f4fe;border-color:#e5defb;}
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(135deg,#7c3aed 0%,#a855f7 55%,#ec4899 100%);
+    padding:56px 20px 100px;
+    color:#fff;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before, .hero::after{
+    content:"";position:absolute;border-radius:50%;
+    background:rgba(255,255,255,0.12);
+  }
+  .hero::before{width:260px;height:260px;top:-100px;right:-60px;}
+  .hero::after{width:180px;height:180px;bottom:-80px;left:-40px;}
+  .hero h1{
+    font-size:clamp(24px,4vw,36px);
+    margin:0 0 10px;
+    position:relative;
+    font-weight:800;
+    letter-spacing:-0.5px;
+  }
+  .hero p{
+    margin:0 auto;max-width:520px;
+    color:rgba(255,255,255,0.9);
+    font-size:15px;
+    position:relative;
+  }
+
+  /* Converter card (floats over hero) */
+  .converter{
+    position:relative;
+    max-width:760px;
+    margin:-64px auto 0;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:24px;
+  }
+  .platformTag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;
+    background:#f1f0fe;color:var(--primary);margin-bottom:12px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);}
+  .inputRow{
+    display:flex;gap:10px;flex-wrap:wrap;
+  }
+  .inputRow input{
+    flex:1 1 320px;
+    padding:15px 16px;
+    border:1.5px solid var(--border);
+    border-radius:14px;
+    font-size:15px;
+    outline:none;
+    transition:.15s;
+    background:#fafafe;
+  }
+  .inputRow input:focus{
+    border-color:var(--primary-2);
+    background:#fff;
+    box-shadow:0 0 0 4px rgba(168,85,247,0.12);
+  }
+  .btnPrimary{
+    padding:15px 22px;
+    border:none;border-radius:14px;
+    background:linear-gradient(135deg,var(--primary),var(--pink));
+    color:#fff;font-weight:700;font-size:15px;
+    cursor:pointer;
+    transition:.15s;
+    white-space:nowrap;
+  }
+  .btnPrimary:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  .btnPrimary:active{transform:translateY(0);}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px;}
+
+  .resultBox{
+    margin-top:16px;
+    display:none;
+    background:#f6fff9;
+    border:1.5px solid #c9f2d8;
+    border-radius:14px;
+    padding:14px 16px;
+    align-items:center;
+    gap:12px;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+  .resultBox.show{display:flex;}
+  .resultBox .url{
+    font-size:13.5px;color:#0f5132;word-break:break-all;flex:1 1 260px;
+  }
+  .btnGhost{
+    padding:10px 16px;border-radius:10px;border:1.5px solid #bfe8cf;
+    background:#fff;color:var(--success);font-weight:700;font-size:13.5px;cursor:pointer;
+  }
+  .btnGhost:hover{background:#f0fdf5;}
+  .errorBox{
+    margin-top:14px;display:none;
+    background:#fff1f2;border:1.5px solid #fecdd3;color:#be123c;
+    border-radius:12px;padding:12px 14px;font-size:13.5px;
+  }
+  .errorBox.show{display:block;}
+
+  /* Sections */
+  section.block{padding:48px 20px 8px;}
+  .sectionHead{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:18px;flex-wrap:wrap;gap:8px;
+  }
+  .sectionHead h2{font-size:19px;margin:0;font-weight:800;}
+  .sectionHead .sub{font-size:13px;color:var(--muted);}
+
+  /* Quick platforms */
+  .platformGrid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;
+  }
+  .platformCard{
+    border-radius:18px;padding:22px 18px;color:#fff;cursor:pointer;
+    display:flex;flex-direction:column;gap:10px;align-items:flex-start;
+    transition:.18s;position:relative;overflow:hidden;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+  }
+  .platformCard:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,0,0,0.14);}
+  .platformCard .pIcon{
+    width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.22);
+    display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;
+  }
+  .platformCard .pName{font-weight:800;font-size:15.5px;}
+  .platformCard .pDesc{font-size:12px;opacity:.9;}
+  .p-shopee{background:linear-gradient(135deg,#ff7a45,var(--shopee));}
+  .p-lazada{background:linear-gradient(135deg,#2b2f9e,var(--lazada));}
+  .p-tiktok{background:linear-gradient(135deg,#2b2b2b,var(--tiktok));}
+
+  /* Deals */
+  .dealGrid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;
+  }
+  .dealCard{
+    background:var(--card);border:1px solid var(--border);border-radius:18px;
+    padding:16px;display:flex;flex-direction:column;gap:10px;
+    transition:.15s;
+  }
+  .dealCard:hover{box-shadow:0 10px 24px rgba(17,17,17,0.06);transform:translateY(-2px);}
+  .dealThumb{
+    height:110px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:34px;color:#fff;
+  }
+  .badge{
+    align-self:flex-start;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;
+  }
+  .b-shopee{background:var(--shopee);}
+  .b-lazada{background:var(--lazada);}
+  .b-tiktok{background:#111;}
+  .dealTitle{font-size:14px;font-weight:700;line-height:1.3;}
+  .dealPrice{font-size:15px;font-weight:800;color:var(--primary);}
+  .dealOld{font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:6px;font-weight:500;}
+  .btnSmall{
+    margin-top:auto;padding:10px;border:none;border-radius:10px;
+    background:#f1f0fe;color:var(--primary);font-weight:700;font-size:13px;cursor:pointer;
+  }
+  .btnSmall:hover{background:#e7e3fd;}
+
+  /* History */
+  .historyList{display:flex;flex-direction:column;gap:10px;}
+  .historyItem{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .historyItem .badge{flex-shrink:0;}
+  .historyItem .hUrl{flex:1 1 260px;font-size:13px;color:var(--text);word-break:break-all;}
+  .historyItem .hTime{font-size:11.5px;color:var(--muted);flex-shrink:0;}
+  .historyActions{display:flex;gap:8px;}
+  .iconSmall{
+    width:32px;height:32px;border-radius:9px;border:1px solid var(--border);
+    background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .iconSmall:hover{background:#f6f4fe;}
+  .emptyState{
+    text-align:center;color:var(--muted);font-size:13.5px;padding:30px 10px;
+    background:#fff;border:1.5px dashed var(--border);border-radius:16px;
+  }
+  .clearAllRow{text-align:right;margin-top:10px;}
+  .linkBtn{background:none;border:none;color:var(--primary);font-weight:700;font-size:13px;cursor:pointer;}
+
+  footer{
+    margin-top:60px;padding:30px 20px 40px;text-align:center;
+    color:var(--muted);font-size:12.5px;
+  }
+
+  /* Modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(15,15,25,0.45);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:#fff;border-radius:20px;max-width:520px;width:100%;
+    padding:26px;max-height:86vh;overflow-y:auto;
+  }
+  .modal h3{margin:0 0 4px;font-size:18px;}
+  .modal .sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
+  .fieldGroup{margin-bottom:18px;border:1px solid var(--border);border-radius:14px;padding:14px;}
+  .fieldGroup .fTitle{font-weight:800;font-size:13.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .fieldGroup label{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 4px;}
+  .fieldGroup input, .fieldGroup textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;
+    font-size:13.5px;font-family:inherit;outline:none;
+  }
+  .fieldGroup textarea{resize:vertical;min-height:56px;}
+  .fieldGroup input:focus, .fieldGroup textarea:focus{border-color:var(--primary-2);}
+  .toggleRow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted);}
+  .modalActions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;}
+  .btnGray{
+    padding:11px 18px;border-radius:12px;border:1.5px solid var(--border);
+    background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--text);
+  }
+  .btnGray:hover{background:#f7f7fb;}
+  .dotShopee{background:var(--shopee);}
+  .dotLazada{background:var(--lazada);}
+  .dotTiktok{background:#111;}
+  .miniDot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+  /* Toast */
+  #toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#111;color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;
+    opacity:0;transition:.25s;z-index:200;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,0.25);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:560px){
+    .converter{margin-top:-48px;padding:18px;}
+    .hero{padding:44px 16px 84px;}
+    .inputRow{flex-direction:column;}
+    .btnPrimary{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="headerInner">
+    <div class="brand"><span class="logo">🔗</span> Lotus Aff Link</div>
+    <button class="iconBtn" id="openSettings" title="Cấu hình affiliate ID">⚙️</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Tạo link hoàn tiền chỉ trong 1 giây</h1>
+    <p>Dán link sản phẩm Shopee, Lazada hoặc TikTok Shop — nhận ngay link affiliate của bạn để chia sẻ.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="converter">
+    <span class="platformTag" id="platformTag"><span class="dot"></span> Dán link bất kỳ để tự nhận diện sàn</span>
+    <div class="inputRow">
+      <input type="text" id="urlInput" placeholder="Dán link sản phẩm Shopee / Lazada / TikTok Shop vào đây..." />
+      <button class="btnPrimary" id="genBtn">Tạo link ngay</button>
+    </div>
+    <div class="hint">Mẹo: copy link sản phẩm trực tiếp từ app Shopee/Lazada/TikTok rồi dán vào đây.</div>
+
+    <div class="errorBox" id="errorBox"></div>
+
+    <div class="resultBox" id="resultBox">
+      <div class="url" id="resultUrl"></div>
+      <button class="btnGhost" id="copyBtn">📋 Copy link</button>
+    </div>
+  </div>
+</div>
+
+<section class="block wrap">
+  <div class="sectionHead">
+    <h2>Chọn nhanh theo sàn</h2>
+    <span class="sub">Bấm để mở sàn tìm sản phẩm, sau đó quay lại dán link</span>
+  </div>
+  <div class="platformGrid">
+    <div class="platformCard p-shopee" data-open="https://shopee.vn">
+      <div class="pIcon">S</div>
+      <div class="pName">Shopee</div>
+      <div class="pDesc">Tìm sản phẩm rồi tạo link hoàn tiền</div>
+    </div>
+    <div class="platformCard p-lazada" data-open="https://www.lazada.vn">
+      <div class="pIcon">L</div>
+      <div class="pName">Lazada</div>
+      <div class="pDesc">Tìm sản phẩm rồi tạo link hoàn tiền</div>
+    </div>
+    <div class="platformCard p-tiktok" data-open="https://www.tiktok.com/shop">
+      <div class="pIcon">T</div>
+      <div class="pName">TikTok Shop</div>
+      <div class="pDesc">Tìm sản phẩm rồi tạo link hoàn tiền</div>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap">
+  <div class="sectionHead">
+    <h2>Gợi ý deal hot</h2>
+    <span class="sub">Bấm "Lấy link" để tạo nhanh link affiliate demo</span>
+  </div>
+  <div class="dealGrid" id="dealGrid"></div>
+</section>
+
+<section class="block wrap">
+  <div class="sectionHead">
+    <h2>Lịch sử link đã tạo</h2>
+    <span class="sub" id="historyCount"></span>
+  </div>
+  <div class="historyList" id="historyList"></div>
+  <div class="clearAllRow" id="clearAllRow" style="display:none;">
+    <button class="linkBtn" id="clearAllBtn">Xóa tất cả lịch sử</button>
+  </div>
+</section>
+
+<footer>
+  Made for cá nhân chia sẻ link hoàn tiền · Dữ liệu lịch sử chỉ lưu trên trình duyệt của bạn.
+</footer>
+
+<div id="toast"></div>
+
+<!-- Settings modal -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <h3>Cấu hình link Affiliate</h3>
+    <div class="sub">Nhập ID affiliate / sub_id của bạn cho từng sàn. Dữ liệu chỉ lưu trên trình duyệt này.</div>
+
+    <div class="fieldGroup">
+      <div class="fTitle"><span class="miniDot dotShopee"></span> Shopee</div>
+      <label>Affiliate ID</label>
+      <input type="text" id="shopeeAffId" placeholder="VD: 18abc23xyz">
+      <label>Sub ID (tuỳ chọn)</label>
+      <input type="text" id="shopeeSubId" placeholder="VD: lotuschat">
+      <div class="toggleRow"><input type="checkbox" id="shopeeAdvToggle"> Dùng template tùy chỉnh (nâng cao)</div>
+      <label style="display:none" id="shopeeTplLabel">Template (dùng {URL}, {AFFID}, {SUBID})</label>
+      <textarea id="shopeeTpl" style="display:none" placeholder="{URL}?af_id={AFFID}&sub_id={SUBID}"></textarea>
+    </div>
+
+    <div class="fieldGroup">
+      <div class="fTitle"><span class="miniDot dotLazada"></span> Lazada</div>
+      <label>Affiliate ID</label>
+      <input type="text" id="lazadaAffId" placeholder="VD: 18abc23xyz">
+      <label>Sub ID (tuỳ chọn)</label>
+      <input type="text" id="lazadaSubId" placeholder="VD: lotuschat">
+      <div class="toggleRow"><input type="checkbox" id="lazadaAdvToggle"> Dùng template tùy chỉnh (nâng cao)</div>
+      <label style="display:none" id="lazadaTplLabel">Template (dùng {URL}, {AFFID}, {SUBID})</label>
+      <textarea id="lazadaTpl" style="display:none" placeholder="{URL}?laz_af_id={AFFID}&sub_id={SUBID}"></textarea>
+    </div>
+
+    <div class="fieldGroup">
+      <div class="fTitle"><span class="miniDot dotTiktok"></span> TikTok Shop</div>
+      <label>Affiliate ID</label>
+      <input type="text" id="tiktokAffId" placeholder="VD: 18abc23xyz">
+      <label>Sub ID (tuỳ chọn)</label>
+      <input type="text" id="tiktokSubId" placeholder="VD: lotuschat">
+      <div class="toggleRow"><input type="checkbox" id="tiktokAdvToggle"> Dùng template tùy chỉnh (nâng cao)</div>
+      <label style="display:none" id="tiktokTplLabel">Template (dùng {URL}, {AFFID}, {SUBID})</label>
+      <textarea id="tiktokTpl" style="display:none" placeholder="{URL}?tt_af_id={AFFID}&sub_id={SUBID}"></textarea>
+    </div>
+
+    <div class="modalActions">
+      <button class="btnGray" id="resetSettingsBtn">Khôi phục mặc định</button>
+      <button class="btnGray" id="closeSettingsBtn">Đóng</button>
+      <button class="btnPrimary" id="saveSettingsBtn">Lưu cấu hình</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Default config (placeholders — thay bằng ID thật của bạn) ----------
+  var DEFAULTS = {
+    shopee: { affId: "YOUR_SHOPEE_AFF_ID", subId: "lotuschat", advanced:false, template: "{URL}{SEP}af_id={AFFID}&sub_id={SUBID}" },
+    lazada: { affId: "YOUR_LAZADA_AFF_ID", subId: "lotuschat", advanced:false, template: "{URL}{SEP}laz_af_id={AFFID}&sub_id={SUBID}" },
+    tiktok: { affId: "YOUR_TIKTOK_AFF_ID", subId: "lotuschat", advanced:false, template: "{URL}{SEP}tt_af_id={AFFID}&sub_id={SUBID}" }
+  };
+
+  var PATTERNS = {
+    shopee: /shopee\.(vn|com|co\.id|com\.my|com\.ph|com\.br|co\.th|sg)|shp\.ee/i,
+    lazada: /lazada\.(vn|com|co\.id|com\.my|com\.ph|co\.th|sg)/i,
+    tiktok: /tiktok\.com|vt\.tiktok\.com/i
+  };
+
+  var PLATFORM_LABEL = { shopee: "Shopee", lazada: "Lazada", tiktok: "TikTok Shop" };
+
+  var SETTINGS_KEY = "aff_link_settings_v1";
+  var HISTORY_KEY = "aff_link_history_v1";
+
+  function loadSettings(){
+    try{
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if(!raw) return JSON.parse(JSON.stringify(DEFAULTS));
+      var parsed = JSON.parse(raw);
+      return Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), parsed);
+    }catch(e){ return JSON.parse(JSON.stringify(DEFAULTS)); }
+  }
+  function saveSettings(s){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
+
+  function loadHistory(){
+    try{ return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }catch(e){ return []; }
+  }
+  function saveHistory(h){ localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0,50))); }
+
+  var settings = loadSettings();
+
+  function detectPlatform(url){
+    for(var key in PATTERNS){
+      if(PATTERNS[key].test(url)) return key;
+    }
+    return null;
+  }
+
+  function buildLink(platform, url){
+    var cfg = settings[platform];
+    var sep = url.indexOf("?") > -1 ? "&" : "?";
+    return cfg.template
+      .replace(/{URL}/g, url)
+      .replace(/{SEP}/g, sep)
+      .replace(/{AFFID}/g, encodeURIComponent(cfg.affId || ""))
+      .replace(/{SUBID}/g, encodeURIComponent(cfg.subId || ""));
+  }
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  // ---------- Converter ----------
+  var urlInput = document.getElementById("urlInput");
+  var platformTag = document.getElementById("platformTag");
+  var genBtn = document.getElementById("genBtn");
+  var resultBox = document.getElementById("resultBox");
+  var resultUrl = document.getElementById("resultUrl");
+  var errorBox = document.getElementById("errorBox");
+  var copyBtn = document.getElementById("copyBtn");
+
+  var lastGenerated = "";
+
+  function updatePlatformTag(){
+    var val = urlInput.value.trim();
+    if(!val){
+      platformTag.innerHTML = '<span class="dot"></span> Dán link bất kỳ để tự nhận diện sàn';
+      return;
+    }
+    var p = detectPlatform(val);
+    if(p){
+      platformTag.innerHTML = '<span class="dot"></span> Đã nhận diện: ' + PLATFORM_LABEL[p];
+    } else {
+      platformTag.innerHTML = '<span class="dot"></span> Chưa nhận diện được sàn (Shopee / Lazada / TikTok)';
+    }
+  }
+  urlInput.addEventListener("input", updatePlatformTag);
+
+  function generate(){
+    var val = urlInput.value.trim();
+    errorBox.classList.remove("show");
+    resultBox.classList.remove("show");
+
+    if(!val){
+      errorBox.textContent = "Vui lòng dán một link sản phẩm trước đã.";
+      errorBox.classList.add("show");
+      return;
+    }
+    var platform = detectPlatform(val);
+    if(!platform){
+      errorBox.textContent = "Không nhận diện được link này thuộc Shopee, Lazada hay TikTok Shop. Hãy kiểm tra lại link.";
+      errorBox.classList.add("show");
+      return;
+    }
+    var link = buildLink(platform, val);
+    lastGenerated = link;
+    resultUrl.textContent = link;
+    resultBox.classList.add("show");
+
+    var history = loadHistory();
+    history.unshift({ platform: platform, url: link, original: val, time: Date.now() });
+    saveHistory(history);
+    renderHistory();
+  }
+
+  genBtn.addEventListener("click", generate);
+  urlInput.addEventListener("keydown", function(e){ if(e.key === "Enter") generate(); });
+
+  copyBtn.addEventListener("click", function(){
+    if(!lastGenerated) return;
+    copyToClipboard(lastGenerated);
+    toast("Đã copy link!");
+  });
+
+  function copyToClipboard(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(function(){ fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  // ---------- Quick platform cards ----------
+  document.querySelectorAll(".platformCard").forEach(function(card){
+    card.addEventListener("click", function(){
+      window.open(card.getAttribute("data-open"), "_blank", "noopener");
+    });
+  });
+
+  // ---------- Suggested deals (demo data — thay bằng deal thật của bạn) ----------
+  var DEALS = [
+    { platform:"shopee", icon:"👟", color:"linear-gradient(135deg,#ff9a5a,#ee4d2d)", title:"Giày sneaker unisex êm nhẹ", price:"149.000đ", old:"399.000đ", url:"https://shopee.vn/product-demo-sneaker-123456" },
+    { platform:"lazada", icon:"🎧", color:"linear-gradient(135deg,#3b3fb0,#0f146d)", title:"Tai nghe bluetooth chống ồn", price:"259.000đ", old:"590.000đ", url:"https://www.lazada.vn/products/product-demo-headphone-i789.html" },
+    { platform:"tiktok", icon:"💄", color:"linear-gradient(135deg,#333,#111)", title:"Set mỹ phẩm dưỡng da mini", price:"99.000đ", old:"220.000đ", url:"https://www.tiktok.com/shop/product-demo-cosmetic-456" },
+    { platform:"shopee", icon:"🍳", color:"linear-gradient(135deg,#ff9a5a,#ee4d2d)", title:"Nồi chiên không dầu 5L", price:"599.000đ", old:"1.290.000đ", url:"https://shopee.vn/product-demo-airfryer-987654" }
+  ];
+
+  var dealGrid = document.getElementById("dealGrid");
+  DEALS.forEach(function(d){
+    var el = document.createElement("div");
+    el.className = "dealCard";
+    el.innerHTML =
+      '<div class="dealThumb" style="background:'+ d.color +'">'+ d.icon +'</div>' +
+      '<span class="badge b-'+ d.platform +'">'+ PLATFORM_LABEL[d.platform] +'</span>' +
+      '<div class="dealTitle">'+ d.title +'</div>' +
+      '<div><span class="dealPrice">'+ d.price +'</span><span class="dealOld">'+ d.old +'</span></div>' +
+      '<button class="btnSmall">Lấy link ngay</button>';
+    el.querySelector(".btnSmall").addEventListener("click", function(){
+      urlInput.value = d.url;
+      updatePlatformTag();
+      generate();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    dealGrid.appendChild(el);
+  });
+
+  // ---------- History ----------
+  var historyList = document.getElementById("historyList");
+  var historyCount = document.getElementById("historyCount");
+  var clearAllRow = document.getElementById("clearAllRow");
+
+  function timeAgo(ts){
+    var s = Math.floor((Date.now() - ts) / 1000);
+    if(s < 60) return "Vừa xong";
+    if(s < 3600) return Math.floor(s/60) + " phút trước";
+    if(s < 86400) return Math.floor(s/3600) + " giờ trước";
+    return Math.floor(s/86400) + " ngày trước";
+  }
+
+  function renderHistory(){
+    var history = loadHistory();
+    historyList.innerHTML = "";
+    if(history.length === 0){
+      historyList.innerHTML = '<div class="emptyState">Chưa có link nào được tạo. Hãy dán link sản phẩm ở trên để bắt đầu!</div>';
+      historyCount.textContent = "";
+      clearAllRow.style.display = "none";
+      return;
+    }
+    historyCount.textContent = history.length + " link";
+    clearAllRow.style.display = "block";
+    history.forEach(function(item, idx){
+      var row = document.createElement("div");
+      row.className = "historyItem";
+      row.innerHTML =
+        '<span class="badge b-'+ item.platform +'">'+ PLATFORM_LABEL[item.platform] +'</span>' +
+        '<div class="hUrl">'+ item.url +'</div>' +
+        '<div class="hTime">'+ timeAgo(item.time) +'</div>' +
+        '<div class="historyActions">' +
+          '<button class="iconSmall" data-act="copy" title="Copy">📋</button>' +
+          '<button class="iconSmall" data-act="del" title="Xóa">🗑️</button>' +
+        '</div>';
+      row.querySelector('[data-act="copy"]').addEventListener("click", function(){
+        copyToClipboard(item.url);
+        toast("Đã copy link!");
+      });
+      row.querySelector('[data-act="del"]').addEventListener("click", function(){
+        var h = loadHistory();
+        h.splice(idx, 1);
+        saveHistory(h);
+        renderHistory();
+      });
+      historyList.appendChild(row);
+    });
+  }
+
+  document.getElementById("clearAllBtn").addEventListener("click", function(){
+    if(confirm("Xóa toàn bộ lịch sử link đã tạo?")){
+      saveHistory([]);
+      renderHistory();
+    }
+  });
+
+  renderHistory();
+
+  // ---------- Settings modal ----------
+  var overlay = document.getElementById("settingsOverlay");
+  var fields = {
+    shopee: { affId:"shopeeAffId", subId:"shopeeSubId", adv:"shopeeAdvToggle", tpl:"shopeeTpl", tplLabel:"shopeeTplLabel" },
+    lazada: { affId:"lazadaAffId", subId:"lazadaSubId", adv:"lazadaAdvToggle", tpl:"lazadaTpl", tplLabel:"lazadaTplLabel" },
+    tiktok: { affId:"tiktokAffId", subId:"tiktokSubId", adv:"tiktokAdvToggle", tpl:"tiktokTpl", tplLabel:"tiktokTplLabel" }
+  };
+
+  function fillSettingsForm(){
+    Object.keys(fields).forEach(function(p){
+      var f = fields[p], cfg = settings[p];
+      document.getElementById(f.affId).value = cfg.affId || "";
+      document.getElementById(f.subId).value = cfg.subId || "";
+      document.getElementById(f.adv).checked = !!cfg.advanced;
+      document.getElementById(f.tpl).value = cfg.template || "";
+      toggleAdvVisibility(p);
+    });
+  }
+
+  function toggleAdvVisibility(p){
+    var f = fields[p];
+    var show = document.getElementById(f.adv).checked;
+    document.getElementById(f.tpl).style.display = show ? "block" : "none";
+    document.getElementById(f.tplLabel).style.display = show ? "block" : "none";
+  }
+
+  Object.keys(fields).forEach(function(p){
+    document.getElementById(fields[p].adv).addEventListener("change", function(){ toggleAdvVisibility(p); });
+  });
+
+  document.getElementById("openSettings").addEventListener("click", function(){
+    fillSettingsForm();
+    overlay.classList.add("show");
+  });
+  document.getElementById("closeSettingsBtn").addEventListener("click", function(){
+    overlay.classList.remove("show");
+  });
+  overlay.addEventListener("click", function(e){
+    if(e.target === overlay) overlay.classList.remove("show");
+  });
+
+  document.getElementById("saveSettingsBtn").addEventListener("click", function(){
+    Object.keys(fields).forEach(function(p){
+      var f = fields[p];
+      settings[p] = {
+        affId: document.getElementById(f.affId).value.trim(),
+        subId: document.getElementById(f.subId).value.trim(),
+        advanced: document.getElementById(f.adv).checked,
+        template: document.getElementById(f.adv).checked && document.getElementById(f.tpl).value.trim()
+          ? document.getElementById(f.tpl).value.trim()
+          : DEFAULTS[p].template
+      };
+    });
+    saveSettings(settings);
+    overlay.classList.remove("show");
+    toast("Đã lưu cấu hình affiliate!");
+  });
+
+  document.getElementById("resetSettingsBtn").addEventListener("click", function(){
+    settings = JSON.parse(JSON.stringify(DEFAULTS));
+    saveSettings(settings);
+    fillSettingsForm();
+    toast("Đã khôi phục cấu hình mặc định.");
+  });
+
+})();
+</script>
+</body>
+</html>
